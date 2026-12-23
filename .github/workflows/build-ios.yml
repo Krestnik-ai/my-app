@@ -25,4 +25,25 @@ jobs:
           npx cap add ios || true
           npx cap sync ios
 
-      # Здесь позже добавится шаг подписи сертификатом/профилем и xcodebuild -exportArchive в .ipa
+      - name: Build unsigned IPA for SideStore
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+          mkdir -p "$RUNNER_TEMP/ipa_build/Payload"
+          cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/"*.app "$RUNNER_TEMP/ipa_build/Payload/"
+          cd "$RUNNER_TEMP/ipa_build"
+          zip -r "$GITHUB_WORKSPACE/App.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: App.ipa
