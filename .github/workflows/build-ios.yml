@@ -1,0 +1,29 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+
+      - name: Add and sync Capacitor iOS
+        run: |
+          npx cap add ios || true
+          npx cap sync ios
+
+      # Здесь позже добавится шаг подписи сертификатом/профилем и xcodebuild -exportArchive в .ipa
