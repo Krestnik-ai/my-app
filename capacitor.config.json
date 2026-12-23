@@ -1,0 +1,8 @@
+{
+  "appId": "com.moilekarstva.app",
+  "appName": "Мои лекарства",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always"
+  }
+}

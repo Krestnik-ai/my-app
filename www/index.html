@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Мои лекарства — Напоминание со звуком</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f7fa;
+            color: #263238;
+            display: flex;
+            justify-content: center;
+            padding: 24px 12px;
+        }
+
+        .app-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 580px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(2, 136, 209, 0.12);
+            padding: 24px;
+        }
+
+        /* Верхняя панель с часами и тестом звука */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #e1f5fe;
+        }
+
+        .clock-badge {
+            background-color: #e1f5fe;
+            color: #01579b;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .btn-sound-test {
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+            color: #e65100;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sound-test:hover {
+            background-color: #ffe0b2;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 26px;
+            color: #0277bd;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #607d8b;
+        }
+
+        /* Баннер просроченных / текущих приёмов при открытии */
+        .due-banner {
+            display: none;
+            background-color: #fff8e1;
+            border: 2px solid #ffa000;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .due-banner-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .due-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background-color: #ffffff;
+            border: 1px solid #ffe082;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .due-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .due-med-info {
+            font-size: 15px;
+            font-weight: 600;
+            color: #263238;
+        }
+
+        .due-med-time {
+            font-size: 13px;
+            color: #607d8b;
+        }
+
+        .btn-due-take {
+            background-color: #2e7d32;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* Форма добавления */
+        .form-card {
+            background-color: #f8fbfd;
+            border: 1px solid #cde4f2;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #37474f;
+        }
+
+.form-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #b0bec5;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #0288d1;
+        }
+
+        .quick-btn {
+            margin-top: 8px;
+            background-color: #fff8e1;
+            border: 1px solid #ffb74d;
+            color: #e65100;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            width: 100%;
+            background-color: #0288d1;
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn-add:hover {
+            background-color: #01579b;
+        }
+
+        /* Список лекарств */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .list-header h2 {
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .btn-reset {
+            background: none;
+            border: 1px solid #90a4ae;
+            color: #546e7a;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .med-list {
+            list-style: none;
+        }
+
+        .med-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-left: 6px solid #0288d1;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        .med-item.taken {
+            background-color: #f1f8e9;
+            border-color: #c5e1a5;
+            border-left: 6px solid #43a047;
+        }
+
+        .med-time {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0277bd;
+        }
+
+        .med-item.taken .med-time {
+            color: #2e7d32;
+        }
+
+        .med-name {
+            font-size: 16px;
+            color: #263238;
+            margin-top: 4px;
+        }
+
+        .med-item.taken .med-name {
+            text-decoration: line-through;
+            color: #689f38;
+        }
+
+        .med-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-calendar {
+            background-color: #e3f2fd;
+            color: #0277bd;
+            border: 1px solid #90caf9;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-calendar:hover {
+            background-color: #bbdefb;
+        }
+
+        .btn-take {
+            background-color: #43a047;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background-color: #ffebee;
+            color: #c62828;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #78909c;
+            padding: 24px 0;
+        }
+
+        /* Всплывающее окно будильника */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.65);
+            display: none;
+            justify-content: center;
+            align-items: center;
+
+padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .alarm-modal {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: center;
+            border-top: 8px solid #ff9800;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .bell-icon {
+            font-size: 56px;
+            display: inline-block;
+            margin-bottom: 10px;
+            animation: shake 0.8s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(20deg); }
+            75% { transform: rotate(-20deg); }
+        }
+
+        .alarm-title {
+            font-size: 22px;
+            color: #e65100;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .alarm-med-name {
+            font-size: 22px;
+            font-weight: 700;
+            background-color: #fff3e0;
+            padding: 14px;
+            border-radius: 10px;
+            margin: 12px 0;
+            color: #263238;
+        }
+
+        .btn-alarm-take {
+            width: 100%;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .btn-alarm-close {
+            width: 100%;
+            background-color: #eceff1;
+            color: #37474f;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* В приложении напоминания делает iOS, кнопка календаря не нужна */
+        .native .btn-calendar { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="top-bar">
+        <div class="clock-badge">🕒 Время: <span id="liveClock">00:00:00</span></div>
+        <button type="button" class="btn-sound-test" onclick="testAlarmNow()">🔊 Проверить звук и будильник</button>
+    </div>
+
+    <header>
+        <h1>💊 Мои лекарства</h1>
+        <p>Расписание и звуковое напоминание о приёме препаратов</p>
+    </header>
+
+    <!-- Напоминание о текущих/пропущенных сегодня приёмах при открытии страницы -->
+    <div id="dueBanner" class="due-banner"></div>
+
+    <div class="form-card">
+        <div class="form-group">
+            <label for="medName">Название лекарства</label>
+            <input type="text" id="medName" placeholder="Например: Нурофен (1 таблетка)">
+        </div>
+        <div class="form-group">
+            <label for="medTime">Время приёма</label>
+            <input type="time" id="medTime">
+            <button type="button" class="quick-btn" onclick="setNextMinute()">
+                ⏱ Поставить на следующую минуту (для проверки)
+            </button>
+        </div>
+        <button type="button" class="btn-add" onclick="addMedicine()">Добавить</button>
+    </div>
+
+    <div class="list-header">
+        <h2>Список приёма на сегодня</h2>
+        <button type="button" class="btn-reset" onclick="resetStatus()">Новый день (сбросить отметки)</button>
+    </div>
+
+    <ul id="medList" class="med-list"></ul>
+</div>
+
+<!-- Окно будильника -->
+<div id="alarmOverlay" class="modal-overlay">
+    <div class="alarm-modal">
+        <div class="bell-icon">🔔</div>
+        <div class="alarm-title">Пора принять лекарство!</div>
+        <div id="alarmMedName" class="alarm-med-name">Нурофен</div>
+        <div id="alarmMedTime" style="color: #607d8b; margin-bottom: 10px;">Назначено на 12:00</div>
+        <button type="button" class="btn-alarm-take" onclick="confirmTakeFromAlarm()">✓ Принято (выключить звук)</button>
+        <button type="button" class="btn-alarm-close" onclick="closeAlarm()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+
+let medicines = JSON.parse(localStorage.getItem('medicines_schedule')) || [];
+    let audioCtx = null;
+    let alarmTimer = null;
+    let currentAlarmIndex = null;
+    let triggeredMap = {};
+
+    function initAudio() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    document.addEventListener('click', initAudio);
+
+    function playLoudAlarm(medName) {
+        initAudio();
+        try {
+            const now = audioCtx.currentTime;
+            [0, 0.25, 0.5].forEach((offset, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046.5, now + offset);
+
+                gain.gain.setValueAtTime(0.8, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.2);
+            });
+        } catch (e) {
+            console.log(e);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance('Пора принять лекарство: ' + medName);
+            utterance.lang = 'ru-RU';
+            utterance.rate = 1.0;
+            utterance.volume = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function openAlarm(med, index) {
+        currentAlarmIndex = index;
+        document.getElementById('alarmMedName').textContent = med.name;
+        document.getElementById('alarmMedTime').textContent = 'Время приёма: ' + med.time;
+        document.getElementById('alarmOverlay').classList.add('active');
+
+        playLoudAlarm(med.name);
+        clearInterval(alarmTimer);
+        alarmTimer = setInterval(() => playLoudAlarm(med.name), 4000);
+    }
+
+    function closeAlarm() {
+        document.getElementById('alarmOverlay').classList.remove('active');
+        clearInterval(alarmTimer);
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+    }
+
+    function confirmTakeFromAlarm() {
+        if (currentAlarmIndex !== null && medicines[currentAlarmIndex]) {
+            medicines[currentAlarmIndex].taken = true;
+            saveToLocalStorage();
+            renderList();
+        }
+        closeAlarm();
+    }
+
+    function testAlarmNow() {
+        const sample = medicines.find(m => !m.taken) || medicines[0] || {
+            name: 'Нурофен',
+            time: new Date().toTimeString().slice(0, 5)
+        };
+        const idx = medicines.indexOf(sample);
+        openAlarm(sample, idx >= 0 ? idx : null);
+    }
+
+    function setNextMinute() {
+        const next = new Date(Date.now() + 60000);
+        const hh = String(next.getHours()).padStart(2, '0');
+        const mm = String(next.getMinutes()).padStart(2, '0');
+        document.getElementById('medTime').value = `${hh}:${mm}`;
+        if (!document.getElementById('medName').value.trim()) {
+            document.getElementById('medName').value = 'Нурофен';
+        }
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('medicines_schedule', JSON.stringify(medicines));
+        if (window.syncNative) window.syncNative();
+    }
+
+    function isTimeReached(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return false;
+        const [h, m] = timeStr.split(':').map(Number);
+        const now = new Date();
+        const target = new Date();
+        target.setHours(h, m, 0, 0);
+        return now >= target;
+    }
+
+    function renderDueBanner() {
+        const banner = document.getElementById('dueBanner');
+        if (!banner) return;
+
+        const dueItems = medicines
+
+.map((item, realIndex) => ({ item, realIndex }))
+            .filter(({ item }) => !item.taken && isTimeReached(item.time));
+
+        if (dueItems.length === 0) {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+            return;
+        }
+
+        banner.style.display = 'block';
+        banner.innerHTML = `
+            <div class="due-banner-title">🔔 Пора принять (не отмечено сегодня):</div>
+            ${dueItems.map(({ item, realIndex }) => `
+                <div class="due-row">
+                    <div>
+                        <div class="due-med-info">${escapeHtml(item.name)}</div>
+                        <div class="due-med-time">Назначено на ${escapeHtml(item.time)}</div>
+                    </div>
+                    <button type="button" class="btn-due-take" onclick="markTakenByIndex(${realIndex})">
+                        ✓ Принято
+                    </button>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    function markTakenByIndex(realIndex) {
+        if (medicines[realIndex]) {
+            medicines[realIndex].taken = true;
+            saveToLocalStorage();
+            renderList();
+        }
+    }
+
+    function escapeICS(text) {
+        return String(text)
+            .replace(/\\/g, '\\\\')
+            .replace(/;/g, '\\;')
+            .replace(/,/g, '\\,')
+            .replace(/\n/g, '\\n');
+    }
+
+    function downloadCalendarEvent(realIndex) {
+        const med = medicines[realIndex];
+        if (!med || !med.time) return;
+
+        const [hours, minutes] = med.time.split(':').map(Number);
+        const now = new Date();
+        const start = new Date();
+        start.setHours(hours, minutes, 0, 0);
+        if (start <= now) {
+            start.setDate(start.getDate() + 1);
+        }
+        const end = new Date(start.getTime() + 15 * 60 * 1000);
+
+        const pad = (n) => String(n).padStart(2, '0');
+        const fmt = (d) =>
+            `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+        const summary = `Лекарство: ${med.name}`;
+        const ics = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Moi Lekarstva//Reminder//RU',
+            'BEGIN:VEVENT',
+            `UID:med-${realIndex}-${Date.now()}@moi-lekarstva`,
+            `DTSTAMP:${fmt(now)}`,
+            `DTSTART:${fmt(start)}`,
+            `DTEND:${fmt(end)}`,
+            'RRULE:FREQ=DAILY',
+            `SUMMARY:${escapeICS(summary)}`,
+            'DESCRIPTION:Напоминание о приёме препарата (Мои лекарства)',
+            'BEGIN:VALARM',
+            'TRIGGER:-PT5M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeICS(summary)}`,
+            'END:VALARM',
+            'END:VEVENT',
+            'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lekarstvo_${med.time.replace(':', '-')}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderList() {
+        const listElement = document.getElementById('medList');
+        listElement.innerHTML = '';
+
+        renderDueBanner();
+
+        if (medicines.length === 0) {
+            listElement.innerHTML = '<li class="empty-message">Список пока пуст. Добавьте первое лекарство выше.</li>';
+            return;
+        }
+
+        const sortedIndices = medicines
+            .map((_, idx) => idx)
+            .sort((a, b) => medicines[a].time.localeCompare(medicines[b].time));
+
+        sortedIndices.forEach((index) => {
+            const item = medicines[index];
+            const li = document.createElement('li');
+            li.className = 'med-item' + (item.taken ? ' taken' : '');
+
+li.innerHTML = `
+                <div>
+                    <div class="med-time">⏰ ${escapeHtml(item.time)}</div>
+                    <div class="med-name">${escapeHtml(item.name)}</div>
+                </div>
+                <div class="med-actions">
+                    <button type="button" class="btn-calendar" onclick="downloadCalendarEvent(${index})" title="Добавить ежедневное напоминание в календарь телефона">
+                        📅 В календарь
+                    </button>
+                    <button type="button" class="btn-take" onclick="toggleTaken(${index})">
+                        ${item.taken ? '✓ Принято' : 'Принято'}
+                    </button>
+                    <button type="button" class="btn-delete" onclick="deleteMedicine(${index})">✕</button>
+                </div>
+            `;
+            listElement.appendChild(li);
+        });
+    }
+
+    function addMedicine() {
+        initAudio();
+        const nameInput = document.getElementById('medName');
+        const timeInput = document.getElementById('medTime');
+
+        const name = nameInput.value.trim();
+        const time = timeInput.value;
+
+        if (!name || !time) {
+            alert('Пожалуйста, укажите название лекарства и время приёма.');
+            return;
+        }
+
+        medicines.push({ name: name, time: time, taken: false });
+        saveToLocalStorage();
+        renderList();
+
+        nameInput.value = '';
+        timeInput.value = '';
+    }
+
+    function toggleTaken(index) {
+        medicines[index].taken = !medicines[index].taken;
+        saveToLocalStorage();
+        renderList();
+    }
+
+    function deleteMedicine(index) {
+        medicines.splice(index, 1);
+        saveToLocalStorage();
+        renderList();
+    }
+
+    function resetStatus() {
+        medicines.forEach(item => item.taken = false);
+        triggeredMap = {};
+        saveToLocalStorage();
+        renderList();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const currentHM = `${hh}:${mm}`;
+
+        document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+
+        medicines.forEach((med, index) => {
+            const key = `${med.name}_${med.time}_${currentHM}`;
+            if (!med.taken && med.time === currentHM && !triggeredMap[key]) {
+                triggeredMap[key] = true;
+                openAlarm(med, index);
+            }
+        });
+    }, 1000);
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            renderDueBanner();
+        }
+    });
+
+    renderList();
+</script>
+
+<!-- ===== Нативный слой (работает только внутри iOS-приложения) ===== -->
+<script>
+(function () {
+    var cap = window.Capacitor;
+    var LN = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+    var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+    if (isNative) document.documentElement.classList.add('native');
+
+    // Новый день: сбрасываем отметки «принято» автоматически
+    function autoNewDay() {
+        var today = new Date().toDateString();
+        if (localStorage.getItem('medicines_last_day') !== today) {
+            localStorage.setItem('medicines_last_day', today);
+            medicines.forEach(function (m) { m.taken = false; });
+            triggeredMap = {};
+            saveToLocalStorage();
+            renderList();
+        }
+    }
+
+    var CHAIN = 4;      // сколько повторов (раз в минуту) после основного сигнала
+    var MAX_PENDING = 60; // iOS хранит не больше 64 запланированных уведомлений
+
+    window.syncNative = async function () {
+        if (!isNative || !LN) return;
+        try {
+            var perm = await LN.checkPermissions();
+            if (perm.display !== 'granted') {
+                perm = await LN.requestPermissions();
+                if (perm.display !== 'granted') return;
+            }
+            var pending = await LN.getPending();
+            if (pending.notifications.length) {
+                await LN.cancel({ notifications: pending.notifications });
+            }
+            var now = new Date();
+            var bases = [], chains = [];
+            medicines.forEach(function (med, i) {
+                if (!med.time || med.time.indexOf(':') < 0) return;
+                var hm = med.time.split(':').map(Number);
+                var common = { title: '💊 Пора принять лекарство', body: med.name, sound: 'alarm.wav' };
+                // Основной сигнал: каждый день в это время
+                bases.push(Object.assign({ id: i * 10,
+                    schedule: { on: { hour: hm[0], minute: hm[1] }, repeats: true, allowWhileIdle: true } }, common));
+                // Повторы раз в минуту, пока вы не нажали «Принято»
+                var start = new Date();
+                start.setHours(hm[0], hm[1], 0, 0);
+                var todayStillOpen = !med.taken && now < new Date(start.getTime() + CHAIN * 60000);
+                if (!todayStillOpen) start.setDate(start.getDate() + 1);
+                for (var k = 1; k <= CHAIN; k++) {
+                    var at = new Date(start.getTime() + k * 60000);
+                    if (at > now) chains.push(Object.assign({ id: i * 10 + k,
+                        schedule: { at: at, allowWhileIdle: true } }, common));
+                }
+            });
+            var all = bases.concat(chains).slice(0, MAX_PENDING);
+            if (all.length) await LN.schedule({ notifications: all });
+        } catch (e) { console.log('syncNative error', e); }
+    };
+
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { autoNewDay(); window.syncNative(); }
+    });
+
+    autoNewDay();
+    window.syncNative();
+})();
+</script>
+
+</body>
+</html>
